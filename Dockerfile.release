@@ -1,0 +1,9 @@
+# Multi-arch Dockerfile using pre-built binaries
+FROM scratch
+
+ARG TARGETPLATFORM
+
+COPY docker-build/${TARGETPLATFORM}/trmnl-byos /trmnl-byos
+
+ENTRYPOINT ["/trmnl-byos"]
+CMD ["8080"]
