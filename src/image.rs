@@ -6,6 +6,9 @@ const TARGET_WIDTH: u32 = 800;
 const TARGET_HEIGHT: u32 = 480;
 const MAX_PNG_SIZE: usize = 90 * 1024; // 90KB
 
+// Embed DejaVu Sans font directly in the binary for scratch container compatibility
+const EMBEDDED_FONT: &[u8] = include_bytes!("../assets/DejaVuSans.ttf");
+
 #[derive(Clone, Default)]
 pub struct ImageState {
     pub png_data: Vec<u8>,
@@ -31,9 +34,16 @@ pub fn generate_placeholder() -> Result<Vec<u8>, String> {
 
 /// Render SVG data to PNG, centered on 800x480 white canvas
 pub fn render_svg(svg_data: &[u8]) -> Result<Vec<u8>, String> {
-    // Load system fonts for text rendering
+    // Create font database with embedded font
     let mut fontdb = usvg::fontdb::Database::new();
+
+    // Load embedded font first (guaranteed to be available)
+    fontdb.load_font_data(EMBEDDED_FONT.to_vec());
+
+    // Also try to load system fonts if available (for development/non-scratch containers)
     fontdb.load_system_fonts();
+
+    // Set DejaVu Sans as the default sans-serif font
     fontdb.set_sans_serif_family("DejaVu Sans");
 
     let options = usvg::Options {
